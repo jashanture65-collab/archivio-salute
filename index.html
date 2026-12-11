@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d6b62">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Archivio Salute">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Archivio Salute</title>
+<style>
+:root{
+  --bg:#f5f3ee; --panel:#ffffff; --ink:#1f2a2e; --muted:#6b7579; --line:#e3dfd6;
+  --accent:#1d6b62; --accent-soft:#e3f0ed; --danger:#b23a3a; --warn:#b7791f;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px}
+button{cursor:pointer}
+a{color:var(--accent)}
+
+.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 18px;padding-top:calc(10px + env(safe-area-inset-top))}
+.brand{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.brand img{width:24px;height:24px;border-radius:6px}
+.tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:10px;overflow-x:auto;max-width:100%}
+.tabs button{border:0;background:transparent;padding:6px 12px;border-radius:8px;color:var(--muted);font-weight:600;white-space:nowrap;position:relative}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.tabs .cnt{background:var(--danger);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;margin-left:4px}
+.patients{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pchip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.pchip.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.spacer{flex:1}
+.search{min-width:180px;flex:0 1 260px;border:1px solid var(--line);border-radius:10px;padding:7px 12px;background:var(--bg)}
+
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 14px;font-weight:600;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#cfc9bd}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn[disabled]{opacity:.5;pointer-events:none}
+
+.wrap{display:grid;grid-template-columns:250px 1fr;gap:18px;padding:18px;max-width:1400px;margin:0 auto}
+.one{max-width:1100px;margin:0 auto;padding:18px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;align-self:start;position:sticky;top:76px}
+.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 8px 6px}
+.folder{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;padding:7px 9px;border-radius:8px;text-align:left}
+.folder:hover{background:var(--bg)}
+.folder.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.folder .ico{width:12px;height:12px;border-radius:3px;flex:none}
+.folder .n{margin-left:auto;color:var(--muted);font-size:12.5px;font-weight:500}
+.main{min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
+.bar h2{margin:0;font-size:20px}
+.bar select{max-width:220px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel)}
+
+.list{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;cursor:pointer}
+.card:hover{border-color:#c9c2b4}
+.date{width:58px;text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.date b{display:block;font-size:20px;line-height:1.1}
+.date span{font-size:12px;color:var(--muted);text-transform:uppercase}
+.card .t{font-weight:650}
+.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+.badge{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pdot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;background:var(--panel);border:1px dashed var(--line);border-radius:var(--radius)}
+.yearhead{font-size:13px;font-weight:700;color:var(--muted);margin:14px 2px 2px}
+
+.ov{position:fixed;inset:0;background:rgba(20,26,28,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;padding-top:calc(4vh + env(safe-area-inset-top));z-index:50;overflow:auto;-webkit-overflow-scrolling:touch}
+.modal{background:var(--panel);border-radius:16px;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal.wide{max-width:980px}
+.mh{display:flex;align-items:center;gap:8px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mh h3{margin:0;font-size:18px;flex:1;min-width:150px}
+.mb{padding:16px 20px;display:grid;gap:14px}
+.mf{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mf .left{margin-right:auto}
+label.f{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font-weight:400;width:100%}
+label.f textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;color:var(--muted)}
+.pick button.on{color:#fff}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.file{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);position:relative}
+.file .th{height:100px;display:grid;place-items:center;background:#eceae4;cursor:pointer;overflow:hidden}
+.file .th img{width:100%;height:100%;object-fit:cover}
+.file .th .ext{font-weight:800;color:var(--muted);font-size:18px}
+.file .nm{font-size:12px;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file .x{position:absolute;top:4px;right:4px;border:0;background:rgba(255,255,255,.9);border-radius:6px;width:26px;height:26px;color:var(--danger);font-weight:700}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:14px}
+.kv > div:nth-child(odd){color:var(--muted)}
+.notes{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px}
+.viewer{width:100%;height:72vh;border:0;background:#eee;border-radius:10px}
+.viewer-img{max-width:100%;max-height:75vh;display:block;margin:0 auto;border-radius:8px}
+
+.calwrap{display:grid;grid-template-columns:1fr 300px;gap:18px}
+.cal{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.dow{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:8px 2px;border-bottom:1px solid var(--line);text-align:center}
+.day{min-height:104px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.day:nth-child(7n){border-right:0}
+.day:hover{background:#faf9f6}
+.day.out{background:#faf9f5;color:#b8b3a9}
+.day .dn{font-size:13px;font-weight:600;align-self:flex-end;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.day.today .dn{background:var(--accent);color:#fff}
+.ev{font-size:12px;border-radius:5px;padding:2px 5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.ev.doc{background:#efece5!important;color:var(--ink);font-weight:500;border-left:3px solid}
+.ev.med{background:#fdecea!important;color:var(--danger);border-left:3px solid var(--danger)}
+.ev.done{opacity:.55;text-decoration:line-through}
+.up{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;align-self:start}
+.up h3{margin:0 0 10px;font-size:15px}
+.upi{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.upi:first-of-type{border-top:0}
+.upi .d{font-size:12px;font-weight:700;text-align:center;width:44px;border-radius:8px;padding:4px 0;color:#fff}
+.upi .d b{display:block;font-size:17px}
+
+.thgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.th-card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;gap:8px}
+.th-card.red{border-left-color:var(--danger)}
+.th-card.amber{border-left-color:#e0a030}
+.th-card.green{border-left-color:#3a9a6a}
+.th-card.off{opacity:.6}
+.th-card h4{margin:0;font-size:17px}
+.th-status{font-weight:700}
+.th-card.red .th-status{color:var(--danger)}
+.th-card.amber .th-status{color:#a66b00}
+.th-card.green .th-status{color:#2b7a52}
+.th-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sect{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}
+
+.ecard{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--danger);border-radius:var(--radius);padding:18px 20px}
+.ecard h2{margin:0 0 2px;font-size:22px}
+.ecard .lbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:12px}
+.ecard .val{white-space:pre-wrap;font-size:16px}
+.ecard .val.big{font-size:17px;font-weight:600;color:var(--danger)}
+
+.set{display:grid;gap:18px;max-width:860px;margin:0 auto;padding:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.box h3{margin:0 0 4px}
+.box p.s{margin:0 0 12px;color:var(--muted);font-size:14px}
+.erow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.erow input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.erow input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+.note{background:#fff8e6;border:1px solid #f0dfb3;border-radius:10px;padding:10px 12px;font-size:14px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:99;font-weight:600;max-width:90vw;text-align:center}
+.hide{display:none!important}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.chk input{margin-top:3px;width:18px;height:18px;flex:none}
+.pdflist{max-height:45vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.pdflist label{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.pdflist label:last-child{border-bottom:0}
+
+/* blocco */
+.lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lockbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 24px;width:100%;max-width:400px;box-shadow:var(--shadow);display:grid;gap:14px;text-align:center}
+.lockbox img{width:64px;height:64px;border-radius:14px;margin:0 auto}
+.lockbox h1{margin:0;font-size:22px}
+.lockbox p{margin:0;color:var(--muted);font-size:14px}
+.lockbox input[type=password]{text-align:center;font-size:24px;letter-spacing:.3em;border:1px solid var(--line);border-radius:12px;padding:10px;width:100%}
+.lockbox .chk{text-align:left}
+.err{color:var(--danger);font-weight:600;font-size:14px;min-height:1em}
+
+@media (max-width:860px){
+  .top{padding-left:12px;padding-right:12px}
+  .wrap{grid-template-columns:1fr;padding:12px}
+  .one,.set{padding:12px}
+  .side{position:static;display:flex;overflow-x:auto;gap:4px;padding:6px}
+  .side h3{display:none}
+  .folder{width:auto;white-space:nowrap}
+  .calwrap{grid-template-columns:1fr}
+  .day{min-height:64px;padding:2px}
+  .ev{font-size:10px;padding:1px 3px}
+  .row2,.row3{grid-template-columns:1fr}
+  .search{flex:1 1 100%}
+  .kv{grid-template-columns:1fr}
+  .kv > div:nth-child(odd){margin-top:6px}
+  .card{grid-template-columns:auto 1fr;gap:10px}
+  .card .badge{grid-column:2}
+}
+@media print{
+  body{background:#fff}
+  body.print-card .ecard{border:2px solid #000;border-top:8px solid #000}
+  .top,.side,.bar .btn,.mf,.no-print{display:none!important}
+  .ov{position:static;background:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal"></div>
+<input type="file" id="bulkInput" multiple accept="image/*,application/pdf" class="hide">
+<input type="file" id="importInput" accept=".json,application/json" class="hide">
+
+<script>
+"use strict";
+const APP_VERSION = '2.0';
+/* =====================================================================
+   ARCHIVIO SALUTE: archivio personale. Nessun server, nessun account.
+   Tutti i dati sono cifrati (AES-GCM, chiave dal PIN con PBKDF2) e
+   restano nell'IndexedDB di questo dispositivo.
+   ===================================================================== */
+
+/* ---------------- Database ---------------- */
+const DB_NAME = 'archivio-salute-v2', DB_VER = 1;
+const STORES = ['lock','config','docs','events','therapies','cards','files'];
+const DATA_STORES = ['config','docs','events','therapies','cards'];
+let db;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => { const d = r.result; STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, {keyPath:'id'}); }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+const P = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const store = (s, m='readonly') => db.transaction(s, m).objectStore(s);
+const rawAll = s => P(store(s).getAll());
+const rawGet = (s, id) => P(store(s).get(id));
+const rawPut = (s, v) => P(store(s,'readwrite').put(v));
+const rawDel = (s, id) => P(store(s,'readwrite').delete(id));
+const rawHas = (s, id) => P(store(s).getKey(id)).then(k => k !== undefined);
+const rawClear = s => P(store(s,'readwrite').clear());
+
+/* ---------------- Cifratura ---------------- */
+let KEY = null, PIN = null;
+const TE = new TextEncoder(), TD = new TextDecoder();
+const CHECK_TEXT = 'archivio-salute-ok';
+async function deriveKey(pin, salt){
+  const base = await crypto.subtle.importKey('raw', TE.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function encBytes(key, bytes){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, bytes); return {iv, ct}; }
+const decBytes = (key, iv, ct) => crypto.subtle.decrypt({name:'AES-GCM', iv}, key, ct);
+async function seal(obj, key=KEY){ const {iv, ct} = await encBytes(key, TE.encode(JSON.stringify(obj))); return {id:obj.id, iv, ct}; }
+async function unseal(rec, key=KEY){ return JSON.parse(TD.decode(await decBytes(key, rec.iv, rec.ct))); }
+async function checkKey(key, check){ try { return TD.decode(await decBytes(key, check.iv, check.ct)) === CHECK_TEXT; } catch { return false; } }
+
+const putEnc = async (s, obj) => rawPut(s, await seal(obj));
+async function getAllDec(s){ return Promise.all((await rawAll(s)).map(r => unseal(r))); }
+async function putFile(id, docId, blob){
+  const {iv, ct} = await encBytes(KEY, await blob.arrayBuffer());
+  return rawPut('files', {id, docId, iv, ct});
+}
+async function getFileBlob(id, type){
+  const r = await rawGet('files', id); if (!r) return null;
+  return new Blob([await decBytes(KEY, r.iv, r.ct)], {type: type || ''});
+}
+
+/* ---------------- Utility ---------------- */
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (sel, el=document) => el.querySelector(sel);
+const $$ = (sel, el=document) => [...el.querySelectorAll(sel)];
+const pad = n => String(n).padStart(2,'0');
+const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => isoDate(new Date());
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (iso, n) => { const d = parseD(iso); d.setDate(d.getDate() + n); return isoDate(d); };
+const daysBetween = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
+const fmtDate = s => s ? parseD(s).toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'}) : '—';
+const fmtShort = s => s ? parseD(s).toLocaleDateString('it-IT', {day:'numeric', month:'short'}) : '—';
+const fmtNum = n => String(+n).replace('.', ',');
+const fmtSize = b => b < 1024*1024 ? Math.max(1, Math.round(b/1024)) + ' KB' : (b/1024/1024).toFixed(1) + ' MB';
+const soft = hex => hex + '22';
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const isTouch = () => matchMedia('(pointer:coarse)').matches;
+function toast(msg, ms=2800){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
+const urls = [];
+function blobUrl(b){ const u = URL.createObjectURL(b); urls.push(u); return u; }
+function download(blob, name){ const a = document.createElement('a'); a.href = blobUrl(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+async function shareOrDownload(blob, name){
+  try {
+    const file = new File([blob], name, {type: blob.type});
+    if (isTouch() && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return; }
+  } catch (e){ if (e && e.name === 'AbortError') return; }
+  download(blob, name);
+}
+const parseNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
+
+const PALETTE = ['#c0392b','#2e86c1','#8e44ad','#d35400','#16a085','#7f8c8d','#2c3e50','#b7950b','#1e8449','#a93226','#5d6d7e','#6c3483','#117864','#ca6f1e','#2874a6','#884ea0'];
+const DEFAULT_SPECS = ['Cardiologia','Oculistica / Oftalmologia','Diabetologia','Reumatologia','Radiologia','Neurologia','Ortopedia','Pneumologia','Nefrologia','Gastroenterologia','Urologia','Dermatologia','Endocrinologia','Analisi di laboratorio','Medicina generale','Pronto soccorso / Ricoveri'];
+const DEFAULT_TYPES = ['Referto','Visita specialistica','Esame strumentale','Analisi del sangue / laboratorio','Lettera di dimissione','Prescrizione / Ricetta','Piano terapeutico','Certificato / Pratica (104, invalidità…)','Altro'];
+const ALERT_DAYS = 4;
+function defaultConfig(){
+  return { id:'config', updatedAt:Date.now(),
+    patients:[ {id:'p-mamma', name:'Mamma', color:'#c2417a'}, {id:'p-papa', name:'Papà', color:'#2e6fb0'} ],
+    specialties: DEFAULT_SPECS.map((n,i) => ({id:'sp-' + slug(n), name:n, color:PALETTE[i % PALETTE.length]})),
+    types: DEFAULT_TYPES.slice() };
+}
+
+/* ---------------- Stato ---------------- */
+let config, docs = [], events = [], therapies = [], cards = [];
+const ui = { view:'archive', patient:'all', folder:'all', search:'', type:'', year:'', calMonth:new Date(), showDocsOnCal:true };
+
+async function loadAll(){
+  const c = await rawGet('config', 'config');
+  config = c ? await unseal(c) : defaultConfig();
+  if (!c) await putEnc('config', config);
+  [docs, events, therapies, cards] = await Promise.all(['docs','events','therapies','cards'].map(getAllDec));
+}
+const saveConfig = () => { config.updatedAt = Date.now(); return putEnc('config', config); };
+const patientById = id => config.patients.find(p => p.id === id);
+const specById = id => config.specialties.find(s => s.id === id);
+const byPatient = arr => ui.patient === 'all' ? arr : arr.filter(x => x.patientId === ui.patient);
+const upsert = (arr, obj) => { const i = arr.findIndex(x => x.id === obj.id); if (i >= 0) arr[i] = obj; else arr.push(obj); };
+
+/* =====================================================================
+   BLOCCO CON PIN
+   ===================================================================== */
+async function start(){
+  try { db = await openDB(); }
+  catch (err){ $('#root').innerHTML = `<div class="lock"><div class="lockbox"><h1>Impossibile salvare i dati</h1><p>Apri l'app con Safari, Chrome, Edge o Firefox, non in modalità privata/anonima.<br><small>${esc(err.message||err)}</small></p></div></div>`; return; }
+  if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  const lock = await rawGet('lock', 'lock');
+  lock ? showUnlock(lock) : showSetup();
+}
+
+function showSetup(){
+  $('#root').innerHTML = `<div class="lock"><form class="lockbox" id="setupForm" autocomplete="off">
+    <img src="icon-192.png" alt=""><h1>Benvenuto in Archivio Salute</h1>
+    <p>Scegli un PIN di almeno 4 cifre. Ti servirà per aprire l'app. Usa lo <b>stesso PIN</b> su computer e iPhone.</p>
+    <input type="password" inputmode="numeric" id="pin1" placeholder="PIN" autocomplete="new-password">
+    <input type="password" inputmode="numeric" id="pin2" placeholder="Ripeti il PIN" autocomplete="new-password">
+    <label class="chk"><input type="checkbox" id="wrote"><span>Ho scritto il PIN su un foglio e lo tengo in un posto sicuro. So che <b>se lo dimentico i dati non si possono recuperare</b>, da nessuno.</span></label>
+    <div class="err" id="err"></div>
+    <button class="btn primary" style="justify-content:center;padding:11px">Crea PIN e inizia</button>
+  </form></div>`;
+  $('#pin1').focus();
+  $('#setupForm').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#pin1').value, b = $('#pin2').value, err = $('#err');
+    if (a.length < 4) return err.textContent = 'Il PIN deve avere almeno 4 caratteri.';
+    if (a !== b) return err.textContent = 'I due PIN non coincidono.';
+    if (!$('#wrote').checked) return err.textContent = 'Spunta la casella dopo aver scritto il PIN su un foglio.';
+    err.textContent = 'Preparo la cifratura…';
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    KEY = await deriveKey(a, salt); PIN = a;
+    const check = await encBytes(KEY, TE.encode(CHECK_TEXT));
+    await rawPut('lock', {id:'lock', salt, check});
+    await loadAll(); shell(); render();
+  };
+}
+
+function showUnlock(lock){
+  $('#root').innerHTML = `<div class="lock"><form class="lockbox" id="unlockForm" autocomplete="off">
+    <img src="icon-192.png" alt=""><h1>Archivio Salute</h1><p>Inserisci il PIN per aprire l'archivio.</p>
+    <input type="password" inputmode="numeric" id="pin" placeholder="PIN" autocomplete="current-password">
+    <div class="err" id="err"></div>
+    <button class="btn primary" style="justify-content:center;padding:11px">Sblocca</button>
+    <a href="#" id="forgot" style="font-size:13px">Ho dimenticato il PIN</a>
+  </form></div>`;
+  $('#pin').focus();
+  $('#unlockForm').onsubmit = async e => {
+    e.preventDefault();
+    const pin = $('#pin').value, err = $('#err');
+    err.textContent = 'Controllo…';
+    const key = await deriveKey(pin, lock.salt);
+    if (!(await checkKey(key, lock.check))){ err.textContent = 'PIN sbagliato.'; $('#pin').value=''; $('#pin').focus(); return; }
+    KEY = key; PIN = pin; err.textContent = 'Apro l\'archivio…';
+    await loadAll(); shell(); render();
+  };
+  $('#forgot').onclick = e => { e.preventDefault(); forgotPin(); };
+}
+function forgotPin(){
+  showModal(`<div class="modal"><div class="mh"><h3>PIN dimenticato</h3><button class="btn ghost" data-close>✕</button></div>
+    <div class="mb"><p style="margin:0">I dati sono cifrati con il PIN: <b>senza il PIN non si possono aprire</b>. Cerca il foglio dove l'avevi scritto.</p>
+    <p style="margin:0">Se non lo trovi puoi solo cancellare tutto su questo dispositivo e ricominciare. Potrai poi importare un backup, ma anche il backup si apre solo con il vecchio PIN.</p>
+    <label class="f">Per cancellare tutto scrivi CANCELLA<input id="wipeTxt" autocomplete="off"></label></div>
+    <div class="mf"><button class="btn" data-close>Annulla</button><button class="btn danger" id="wipeBtn">Cancella tutto</button></div></div>`);
+  $('#wipeBtn').onclick = async () => {
+    if ($('#wipeTxt').value.trim().toUpperCase() !== 'CANCELLA') return toast('Scrivi CANCELLA per confermare');
+    for (const s of STORES) await rawClear(s);
+    location.reload();
+  };
+}
+function lockNow(){ KEY = null; PIN = null; config = null; docs = events = therapies = cards = []; closeModal(); location.reload(); }
+
+/* =====================================================================
+   INTERFACCIA
+   ===================================================================== */
+function shell(){
+  $('#root').innerHTML = `<header class="top">
+    <div class="brand"><img src="icon-192.png" alt="">Archivio Salute</div>
+    <nav class="tabs" id="tabs">
+      <button data-view="archive">Archivio</button><button data-view="calendar">Calendario</button>
+      <button data-view="therapies">Terapie</button><button data-view="emergency">Emergenza</button>
+      <button data-view="settings">Impostazioni</button>
+    </nav>
+    <div class="patients" id="patients"></div>
+    <div class="spacer"></div>
+    <input class="search" id="search" type="search" placeholder="Cerca titolo, medico, note, file…">
+    <button class="btn small" data-action="lock" title="Blocca l'app">🔒 Blocca</button>
+  </header><div id="app"></div>`;
+  let st; $('#search').addEventListener('input', e => { clearTimeout(st); st = setTimeout(() => { ui.search = e.target.value.trim(); render(); }, 150); });
+}
+
+function render(){
+  if (!KEY) return;
+  const urgent = therapies.filter(t => t.active !== false && (ui.patient === 'all' || t.patientId === ui.patient)).filter(t => { const i = thInfo(t); return i.lastDay && i.daysLeft <= ALERT_DAYS; }).length;
+  $$('#tabs button').forEach(b => {
+    b.classList.toggle('on', b.dataset.view === ui.view);
+    if (b.dataset.view === 'therapies') b.innerHTML = 'Terapie' + (urgent ? `<span class="cnt">${urgent}</span>` : '');
+  });
+  $('#patients').innerHTML = `<button class="pchip ${ui.patient==='all'?'on':''}" data-patient="all">Tutti</button>` +
+    config.patients.map(p => `<button class="pchip ${ui.patient===p.id?'on':''}" data-patient="${p.id}"><i style="background:${p.color}"></i>${esc(p.name)}</button>`).join('');
+  $('#search').classList.toggle('hide', ui.view !== 'archive');
+  ({archive:renderArchive, calendar:renderCalendar, therapies:renderTherapies, emergency:renderEmergency, settings:renderSettings})[ui.view]();
+}
+const specChips = ids => ids.map(id => { const s = specById(id); return s ? `<span class="chip" style="background:${soft(s.color)};color:${s.color}">${esc(s.name)}</span>` : ''; }).join('');
+const UNC = '<span class="chip" style="background:#fff4d6;color:#9a6b00">Da classificare</span>';
+
+/* ---------------- Archivio ---------------- */
+function docMatches(d){
+  if (ui.patient !== 'all' && d.patientId !== ui.patient) return false;
+  if (ui.folder === 'none' && d.specialties.length) return false;
+  if (ui.folder !== 'all' && ui.folder !== 'none' && !d.specialties.includes(ui.folder)) return false;
+  if (ui.type && d.type !== ui.type) return false;
+  if (ui.year && !(d.date || '').startsWith(ui.year)) return false;
+  if (ui.search){
+    const hay = [d.title, d.place, d.doctor, d.notes, d.type, ...(d.files||[]).map(f=>f.name), ...d.specialties.map(s => specById(s)?.name)].join(' ').toLowerCase();
+    if (!hay.includes(ui.search.toLowerCase())) return false;
+  }
+  return true;
+}
+function renderArchive(){
+  const scoped = byPatient(docs);
+  const count = id => scoped.filter(d => d.specialties.includes(id)).length;
+  const unc = scoped.filter(d => !d.specialties.length).length;
+  const list = docs.filter(docMatches).sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.createdAt||0) - (a.createdAt||0));
+  const years = [...new Set(scoped.map(d => (d.date||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const title = ui.folder === 'all' ? 'Tutti i documenti' : ui.folder === 'none' ? 'Da classificare' : esc(specById(ui.folder)?.name || '');
+  let body;
+  if (!list.length){
+    body = `<div class="empty">${docs.length ? 'Nessun documento corrisponde ai filtri.' : '<b>L\'archivio è vuoto.</b><br>Premi “Nuovo documento” per aggiungere il primo referto, oppure “Carica tanti file” per caricare più scansioni insieme e classificarle dopo.<br><br>Hai un backup? Importalo da <a href="#" data-view="settings">Impostazioni</a>.'}</div>`;
+  } else {
+    let lastY = null;
+    body = '<div class="list">' + list.map(d => {
+      const y = (d.date||'').slice(0,4) || 'Senza data';
+      const head = y !== lastY ? `<div class="yearhead">${y}</div>` : ''; lastY = y;
+      const p = patientById(d.patientId), dt = d.date ? parseD(d.date) : null;
+      return head + `<div class="card" data-open-doc="${d.id}">
+        <div class="date">${dt ? `<b>${dt.getDate()}</b><span>${dt.toLocaleDateString('it-IT',{month:'short'})} ${String(dt.getFullYear()).slice(2)}</span>` : '<span>—</span>'}</div>
+        <div><div class="t">${esc(d.title || '(senza titolo)')}</div>
+          <div class="meta">${esc(d.type||'')}${d.place||d.doctor ? ' · ' + esc([d.doctor,d.place].filter(Boolean).join(', ')) : ''}${d.files?.length ? ` · 📎 ${d.files.length}` : ''}</div>
+          <div class="chips">${d.specialties.length ? specChips(d.specialties) : UNC}</div></div>
+        <div class="badge">${p ? `<span class="pdot" style="background:${p.color}"></span>${esc(p.name)}` : ''}</div></div>`;
+    }).join('') + '</div>';
+  }
+  $('#app').innerHTML = `<div class="wrap">
+    <aside class="side">
+      <button class="folder ${ui.folder==='all'?'on':''}" data-folder="all"><span class="ico" style="background:var(--ink)"></span>Tutti i documenti<span class="n">${scoped.length}</span></button>
+      ${unc ? `<button class="folder ${ui.folder==='none'?'on':''}" data-folder="none"><span class="ico" style="background:#e0b44c"></span>Da classificare<span class="n">${unc}</span></button>` : ''}
+      <h3>Specialità</h3>
+      ${config.specialties.map(s => `<button class="folder ${ui.folder===s.id?'on':''}" data-folder="${s.id}"><span class="ico" style="background:${s.color}"></span>${esc(s.name)}<span class="n">${count(s.id) || ''}</span></button>`).join('')}
+    </aside>
+    <main class="main">
+      <div class="bar">
+        <h2>${title}</h2><span class="meta">${list.length} document${list.length===1?'o':'i'}</span>
+        <div class="spacer"></div>
+        <select id="fType"><option value="">Tutti i tipi</option>${config.types.map(t => `<option ${ui.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+        <select id="fYear"><option value="">Tutti gli anni</option>${years.map(y => `<option ${ui.year===y?'selected':''}>${y}</option>`).join('')}</select>
+        <button class="btn" data-action="pdf">📄 PDF per il medico</button>
+        <button class="btn" data-action="bulk">Carica tanti file</button>
+        <button class="btn primary" data-action="new-doc">+ Nuovo documento</button>
+      </div>${body}</main></div>`;
+  $('#fType').onchange = e => { ui.type = e.target.value; render(); };
+  $('#fYear').onchange = e => { ui.year = e.target.value; render(); };
+}
+
+/* ---------------- Documento: form ---------------- */
+let draftFiles = [];
+const patientOptions = sel => config.patients.map(p => `<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+function specPicker(selected){
+  return `<div class="pick" id="specPick">${config.specialties.map(s => { const on = selected.includes(s.id);
+    return `<button type="button" data-spec="${s.id}" class="${on?'on':''}" style="${on?`background:${s.color};border-color:${s.color}`:''}">${esc(s.name)}</button>`; }).join('')}</div>`;
+}
+function bindSpecPicker(){
+  $$('#specPick button').forEach(b => b.onclick = () => {
+    b.classList.toggle('on'); const s = specById(b.dataset.spec), on = b.classList.contains('on');
+    b.style.background = on ? s.color : ''; b.style.borderColor = on ? s.color : '';
+  });
+}
+const pickedSpecs = () => $$('#specPick button.on').map(b => b.dataset.spec);
+const defPatient = () => ui.patient !== 'all' ? ui.patient : config.patients[0]?.id;
+
+function openDocForm(doc){
+  const isNew = !doc;
+  const presetSpec = (ui.folder !== 'all' && ui.folder !== 'none') ? [ui.folder] : [];
+  doc = doc ? structuredClone(doc) : { id:uid(), patientId:defPatient(), date:today(), title:'', type:config.types[0], specialties:presetSpec, place:'', doctor:'', notes:'', files:[], createdAt:Date.now() };
+  draftFiles = (doc.files||[]).map(f => ({...f, existing:true}));
+  showModal(`<div class="modal">
+    <div class="mh"><h3>${isNew ? 'Nuovo documento' : 'Modifica documento'}</h3><button class="btn ghost" data-close>✕</button></div>
+    <form class="mb" id="docForm" onsubmit="return false">
+      <div class="row2">
+        <label class="f">Paziente<select name="patientId">${patientOptions(doc.patientId)}</select></label>
+        <label class="f">Data del documento<input type="date" name="date" value="${esc(doc.date)}"></label>
+      </div>
+      <label class="f">Titolo<input name="title" value="${esc(doc.title)}" placeholder="es. Ecocardiogramma, Visita oculistica…"></label>
+      <div class="row2">
+        <label class="f">Tipo<select name="type">${config.types.map(t => `<option ${doc.type===t?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+        <label class="f">Medico<input name="doctor" value="${esc(doc.doctor)}" placeholder="Dott. …"></label>
+      </div>
+      <label class="f">Struttura / ospedale<input name="place" value="${esc(doc.place)}"></label>
+      <div><div class="f" style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px">Specialità (puoi sceglierne più di una)</div>${specPicker(doc.specialties)}</div>
+      <label class="f">Note<textarea name="notes" placeholder="Valori importanti, cosa ha detto il medico…">${esc(doc.notes)}</textarea></label>
+      <div><div class="drop" id="drop">Trascina qui le scansioni (PDF o foto) oppure <a href="#" id="pickFiles">scegli i file</a>
+          <input type="file" id="fileInput" multiple accept="image/*,application/pdf" class="hide"></div>
+        <div class="files" id="draftFiles" style="margin-top:10px"></div></div>
+      ${isNew ? `<label class="f">Prossimo controllo (facoltativo: lo aggiunge al calendario)<input type="date" name="nextCheck"></label>` : ''}
+    </form>
+    <div class="mf">${isNew ? '' : '<button class="btn danger left" id="delDoc">Elimina</button>'}<button class="btn" data-close>Annulla</button><button class="btn primary" id="saveDoc">Salva</button></div>
+  </div>`);
+  bindSpecPicker(); renderDraftFiles();
+  const input = $('#fileInput'), drop = $('#drop');
+  $('#pickFiles').onclick = e => { e.preventDefault(); input.click(); };
+  input.onchange = () => { addDraftFiles(input.files); input.value=''; };
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addDraftFiles(e.dataTransfer.files); };
+  $('#saveDoc').onclick = () => saveDoc(doc, isNew);
+  if ($('#delDoc')) $('#delDoc').onclick = () => deleteDoc(doc.id);
+}
+function addDraftFiles(list){ [...list].forEach(f => draftFiles.push({id:uid(), name:f.name, type:f.type, size:f.size, blob:f, existing:false})); renderDraftFiles(); }
+function renderDraftFiles(){
+  const box = $('#draftFiles'); if (!box) return;
+  const vis = draftFiles.filter(f => !f.removed);
+  box.innerHTML = vis.map(f => `<div class="file"><div class="th" data-thumb="${f.id}"><span class="ext">${esc((f.name.split('.').pop()||'').toUpperCase())}</span></div>
+    <div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><button type="button" class="x" data-rm="${f.id}" title="Rimuovi">✕</button></div>`).join('');
+  vis.forEach(f => fillThumb(f, $(`[data-thumb="${f.id}"]`, box)));
+  $$('[data-rm]', box).forEach(b => b.onclick = () => { draftFiles.find(x => x.id === b.dataset.rm).removed = true; renderDraftFiles(); });
+}
+async function fillThumb(f, el){
+  if (!el || !(f.type||'').startsWith('image/')) return;
+  const blob = f.blob || await getFileBlob(f.id, f.type);
+  if (blob && el.isConnected) el.innerHTML = `<img src="${blobUrl(blob)}" alt="">`;
+}
+async function saveDoc(doc, isNew){
+  const fd = new FormData($('#docForm'));
+  const title = (fd.get('title')||'').trim();
+  if (!title){ $('[name=title]').focus(); return toast('Scrivi un titolo'); }
+  $('#saveDoc').disabled = true; $('#saveDoc').textContent = 'Salvo…';
+  Object.assign(doc, { patientId:fd.get('patientId'), date:fd.get('date'), title, type:fd.get('type'), doctor:fd.get('doctor').trim(), place:fd.get('place').trim(), notes:fd.get('notes'), specialties:pickedSpecs(), updatedAt:Date.now() });
+  for (const f of draftFiles){
+    if (f.removed && f.existing) await rawDel('files', f.id);
+    if (!f.removed && !f.existing) await putFile(f.id, doc.id, f.blob);
+  }
+  doc.files = draftFiles.filter(f => !f.removed).map(({id,name,type,size}) => ({id,name,type,size}));
+  await putEnc('docs', doc); upsert(docs, doc);
+  const next = fd.get('nextCheck');
+  if (isNew && next){
+    const ev = { id:uid(), patientId:doc.patientId, title:'Controllo: ' + doc.title, date:next, time:'', place:doc.place, specialties:doc.specialties.slice(), notes:'', docId:doc.id, done:false, updatedAt:Date.now() };
+    await putEnc('events', ev); events.push(ev);
+  }
+  closeModal(); render(); toast('Documento salvato');
+}
+async function deleteDoc(id){
+  if (!confirm('Eliminare questo documento e i suoi file? Non si può annullare.')) return;
+  const d = docs.find(x => x.id === id);
+  for (const f of d.files||[]) await rawDel('files', f.id);
+  await rawDel('docs', id); docs = docs.filter(x => x.id !== id);
+  for (const e of events.filter(e => e.docId === id)){ e.docId = null; e.updatedAt = Date.now(); await putEnc('events', e); }
+  closeModal(); render(); toast('Documento eliminato');
+}
+
+/* ---------------- Documento: scheda e file ---------------- */
+function openDocView(id){
+  const d = docs.find(x => x.id === id); if (!d) return;
+  const p = patientById(d.patientId), linked = events.filter(e => e.docId === id);
+  showModal(`<div class="modal wide">
+    <div class="mh"><h3>${esc(d.title)}</h3><button class="btn ghost" data-close>✕</button></div>
+    <div class="mb">
+      <div class="chips" style="margin:0">${specChips(d.specialties) || UNC}</div>
+      <div class="kv">
+        <div>Paziente</div><div>${p ? `<span class="pdot" style="background:${p.color}"></span> ${esc(p.name)}` : '—'}</div>
+        <div>Data</div><div>${fmtDate(d.date)}</div><div>Tipo</div><div>${esc(d.type)}</div>
+        ${d.doctor ? `<div>Medico</div><div>${esc(d.doctor)}</div>` : ''}${d.place ? `<div>Struttura</div><div>${esc(d.place)}</div>` : ''}
+      </div>
+      ${d.notes ? `<div class="notes">${esc(d.notes)}</div>` : ''}
+      ${linked.length ? `<div><b>Appuntamenti collegati:</b> ${linked.map(e => `<a href="#" data-open-event="${e.id}">${fmtDate(e.date)} – ${esc(e.title)}</a>`).join(', ')}</div>` : ''}
+      <div class="files">${(d.files||[]).map(f => `<div class="file"><div class="th" data-thumb="${f.id}" data-view-file="${f.id}"><span class="ext">${esc((f.name.split('.').pop()||'').toUpperCase())}</span></div><div class="nm" title="${esc(f.name)}">${esc(f.name)} · ${fmtSize(f.size)}</div></div>`).join('') || '<span class="meta">Nessun file allegato.</span>'}</div>
+    </div>
+    <div class="mf"><button class="btn" data-close>Chiudi</button><button class="btn primary" data-edit-doc="${d.id}">Modifica</button></div>
+  </div>`);
+  (d.files||[]).forEach(f => fillThumb(f, $(`[data-thumb="${f.id}"]`)));
+}
+function findFileMeta(fid){ for (const d of docs){ const f = (d.files||[]).find(x => x.id === fid); if (f) return f; } return null; }
+async function openFile(fid){
+  const meta = findFileMeta(fid); if (!meta) return toast('File non trovato');
+  const blob = await getFileBlob(fid, meta.type); if (!blob) return toast('File non trovato');
+  const u = blobUrl(blob);
+  const isImg = (meta.type||'').startsWith('image/'), isPdf = meta.type === 'application/pdf' || /\.pdf$/i.test(meta.name);
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.style.zIndex = 60;
+  ov.innerHTML = `<div class="modal wide"><div class="mh"><h3>${esc(meta.name)}</h3>
+    <button class="btn small" data-share>Condividi / Salva</button>
+    <button class="btn ghost" data-x>✕</button></div>
+    <div class="mb">${isImg ? `<img class="viewer-img" src="${u}" alt="">` : isPdf ? `<iframe class="viewer" src="${u}"></iframe>` : '<p>Anteprima non disponibile: usa “Condividi / Salva”.</p>'}</div></div>`;
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.closest('[data-x]')) ov.remove();
+    if (e.target.closest('[data-share]')) shareOrDownload(blob, meta.name);
+  });
+  document.body.appendChild(ov);
+}
+
+/* ---------------- Caricamento multiplo ---------------- */
+async function bulkUpload(files){
+  const patientId = ui.patient !== 'all' ? ui.patient : (config.patients.length === 1 ? config.patients[0].id : null);
+  if (!patientId) return toast('Prima scegli in alto il paziente (es. Mamma o Papà)');
+  toast(`Carico ${files.length} file…`);
+  for (const f of files){
+    const d = { id:uid(), patientId, date:'', title:f.name.replace(/\.[^.]+$/, ''), type:config.types[0], specialties:[], place:'', doctor:'', notes:'', files:[], createdAt:Date.now(), updatedAt:Date.now() };
+    const fid = uid(); await putFile(fid, d.id, f);
+    d.files = [{id:fid, name:f.name, type:f.type, size:f.size}];
+    await putEnc('docs', d); docs.push(d);
+  }
+  ui.folder = 'none'; ui.view = 'archive'; render();
+  toast(`${files.length} file caricati in “Da classificare”`);
+}
+
+/* ---------------- Calendario (.ics) ---------------- */
+const icsEsc = s => String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const icsLocal = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+const icsUTC = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const icsDate = iso => iso.replace(/-/g,'');
+function icsFold(line){ const out = []; while (line.length > 73){ out.push(line.slice(0,73)); line = ' ' + line.slice(73); } out.push(line); return out.join('\r\n'); }
+function buildIcs({uidv, title, date, time, durationMin=60, place, description, alarms}){
+  const L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Archivio Salute//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+    'UID:' + uidv + '@archivio-salute', 'DTSTAMP:' + icsUTC(new Date())];
+  if (time){
+    const [h,m] = time.split(':').map(Number), s = parseD(date); s.setHours(h, m, 0, 0);
+    const e = new Date(s.getTime() + durationMin*60000);
+    L.push('DTSTART:' + icsLocal(s), 'DTEND:' + icsLocal(e));
+  } else {
+    L.push('DTSTART;VALUE=DATE:' + icsDate(date), 'DTEND;VALUE=DATE:' + icsDate(addDays(date, 1)));
+  }
+  L.push('SUMMARY:' + icsEsc(title));
+  if (place) L.push('LOCATION:' + icsEsc(place));
+  if (description) L.push('DESCRIPTION:' + icsEsc(description));
+  for (const a of alarms){
+    L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:' + icsEsc(title));
+    L.push(a.abs ? 'TRIGGER;VALUE=DATE-TIME:' + icsUTC(a.abs) : 'TRIGGER:' + a.rel);
+    L.push('END:VALARM');
+  }
+  L.push('END:VEVENT','END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+function eventIcs(ev){
+  const p = patientById(ev.patientId);
+  const dayBefore = parseD(addDays(ev.date, -1)); dayBefore.setHours(18, 0, 0, 0);
+  const alarms = [{abs:dayBefore}];
+  if (ev.time) alarms.push({rel:'-PT2H'}); else { const m = parseD(ev.date); m.setHours(7, 30, 0, 0); alarms.push({abs:m}); }
+  const specs = (ev.specialties||[]).map(id => specById(id)?.name).filter(Boolean).join(', ');
+  return buildIcs({ uidv: ev.id, title: `${ev.title}${p ? ' – ' + p.name : ''}`, date: ev.date, time: ev.time, place: ev.place,
+    description: [specs, ev.notes].filter(Boolean).join('\n'), alarms });
+}
+async function addEventToPhone(ev){
+  const name = `visita-${ev.date}.ics`;
+  await shareOrDownload(new Blob([eventIcs(ev)], {type:'text/calendar'}), name);
+}
+
+function renderCalendar(){
+  const m = ui.calMonth, y = m.getFullYear(), mo = m.getMonth();
+  const first = new Date(y, mo, 1), start = new Date(y, mo, 1 - ((first.getDay() + 6) % 7));
+  const evs = byPatient(events), ds = ui.showDocsOnCal ? byPatient(docs).filter(d => d.date) : [];
+  const meds = byPatient(therapies).filter(t => t.active !== false).map(t => ({t, i:thInfo(t)})).filter(x => x.i.lastDay);
+  const t = today();
+  let cells = '';
+  for (let i = 0; i < 42; i++){
+    const d = new Date(start); d.setDate(start.getDate() + i); const iso = isoDate(d);
+    const dayEv = evs.filter(e => e.date === iso).sort((a,b) => (a.time||'').localeCompare(b.time||''));
+    cells += `<div class="day ${d.getMonth()!==mo?'out':''} ${iso===t?'today':''}" data-day="${iso}"><span class="dn">${d.getDate()}</span>
+      ${dayEv.map(e => { const p = patientById(e.patientId); return `<div class="ev ${e.done?'done':''}" style="background:${p?.color||'#555'}" data-open-event="${e.id}" title="${esc(e.title)}">${e.time ? esc(e.time)+' ' : ''}${esc(e.title)}</div>`; }).join('')}
+      ${meds.filter(x => x.i.alert === iso).map(x => `<div class="ev med" data-th-edit="${x.t.id}" title="Comprare ${esc(x.t.name)}">💊 Comprare ${esc(x.t.name)}</div>`).join('')}
+      ${ds.filter(x => x.date === iso).map(x => { const p = patientById(x.patientId); return `<div class="ev doc" style="border-left-color:${p?.color||'#999'}" data-open-doc="${x.id}" title="${esc(x.title)}">📄 ${esc(x.title)}</div>`; }).join('')}
+    </div>`;
+  }
+  const upcoming = evs.filter(e => e.date >= t && !e.done).sort((a,b) => (a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0, 12);
+  $('#app').innerHTML = `<div class="one" style="max-width:1400px"><div class="bar">
+      <button class="btn" data-cal="-1">‹</button><h2 style="text-transform:capitalize;min-width:170px;text-align:center">${m.toLocaleDateString('it-IT', {month:'long', year:'numeric'})}</h2><button class="btn" data-cal="1">›</button>
+      <button class="btn small" data-cal="0">Oggi</button><div class="spacer"></div>
+      <label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="showDocs" ${ui.showDocsOnCal?'checked':''}> Mostra anche i documenti</label>
+      <button class="btn primary" data-action="new-event">+ Nuovo appuntamento</button></div>
+    <div class="calwrap">
+      <div class="cal"><div class="calgrid">${['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x => `<div class="dow">${x}</div>`).join('')}${cells}</div></div>
+      <div class="up"><h3>Prossimi appuntamenti</h3>
+        ${upcoming.length ? upcoming.map(e => { const p = patientById(e.patientId), d = parseD(e.date);
+          return `<div class="upi" data-open-event="${e.id}"><div class="d" style="background:${p?.color||'#555'}"><b>${d.getDate()}</b>${d.toLocaleDateString('it-IT',{month:'short'})}</div>
+          <div><div style="font-weight:600">${esc(e.title)}</div><div class="meta">${esc(p?.name||'')}${e.time?' · ore '+esc(e.time):''}${e.place?' · '+esc(e.place):''}</div><div class="chips">${specChips(e.specialties||[])}</div></div></div>`; }).join('')
+          : '<p class="meta">Nessun appuntamento in programma. Tocca un giorno del calendario per aggiungerne uno.</p>'}
+      </div></div></div>`;
+  $('#showDocs').onchange = e => { ui.showDocsOnCal = e.target.checked; render(); };
+}
+
+function openEventForm(ev, presetDate){
+  const isNew = !ev;
+  ev = ev ? structuredClone(ev) : { id:uid(), patientId:defPatient(), title:'', date:presetDate || today(), time:'', place:'', specialties:[], notes:'', docId:null, done:false };
+  const docOpts = pid => docs.filter(d => d.patientId === pid).sort((a,b) => (b.date||'').localeCompare(a.date||''))
+      .map(d => `<option value="${d.id}" ${ev.docId===d.id?'selected':''}>${esc((d.date ? fmtDate(d.date)+' – ' : '') + d.title)}</option>`).join('');
+  showModal(`<div class="modal">
+    <div class="mh"><h3>${isNew ? 'Nuovo appuntamento' : 'Appuntamento'}</h3><button class="btn ghost" data-close>✕</button></div>
+    <form class="mb" id="evForm" onsubmit="return false">
+      <label class="f">Cosa<input name="title" value="${esc(ev.title)}" placeholder="es. Visita cardiologica di controllo"></label>
+      <div class="row3">
+        <label class="f">Paziente<select name="patientId" id="evPatient">${patientOptions(ev.patientId)}</select></label>
+        <label class="f">Data<input type="date" name="date" value="${esc(ev.date)}"></label>
+        <label class="f">Ora<input type="time" name="time" value="${esc(ev.time)}"></label>
+      </div>
+      <label class="f">Dove<input name="place" value="${esc(ev.place)}" placeholder="Ospedale, ambulatorio, indirizzo…"></label>
+      <div><div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px">Specialità</div>${specPicker(ev.specialties||[])}</div>
+      <label class="f">Documento collegato (facoltativo)<select name="docId" id="evDoc"><option value="">— nessuno —</option>${docOpts(ev.patientId)}</select></label>
+      <label class="f">Note<textarea name="notes" placeholder="Cosa portare, digiuno, impegnativa…">${esc(ev.notes)}</textarea></label>
+      ${isNew ? '' : `<label class="chk"><input type="checkbox" name="done" ${ev.done?'checked':''}> Fatto</label>`}
+      <p class="meta" style="margin:0">📅 Con “Salva e aggiungi al telefono” l'appuntamento va nel Calendario dell'iPhone con due avvisi: il giorno prima alle 18:00 e 2 ore prima.</p>
+    </form>
+    <div class="mf">${isNew ? '' : '<button class="btn danger left" id="delEv">Elimina</button>'}
+      ${ev.docId ? `<button class="btn" data-edit-link="${ev.docId}">Apri documento</button>` : ''}
+      <button class="btn" id="saveEv">Salva</button><button class="btn primary" id="saveEvIcs">Salva e aggiungi al telefono</button></div>
+  </div>`);
+  bindSpecPicker();
+  $('#evPatient').onchange = e => { $('#evDoc').innerHTML = '<option value="">— nessuno —</option>' + docOpts(e.target.value); };
+  const save = async withIcs => {
+    const fd = new FormData($('#evForm')), title = (fd.get('title')||'').trim();
+    if (!title){ $('[name=title]').focus(); return toast('Scrivi cosa è l\'appuntamento'); }
+    if (!fd.get('date')) return toast('Scegli una data');
+    Object.assign(ev, { title, patientId:fd.get('patientId'), date:fd.get('date'), time:fd.get('time'), place:fd.get('place').trim(), notes:fd.get('notes'), specialties:pickedSpecs(), docId:fd.get('docId') || null, done: isNew ? false : !!fd.get('done'), updatedAt:Date.now() });
+    await putEnc('events', ev); upsert(events, ev);
+    closeModal(); render(); toast('Appuntamento salvato');
+    if (withIcs) addEventToPhone(ev);
+  };
+  $('#saveEv').onclick = () => save(false);
+  $('#saveEvIcs').onclick = () => save(true);
+  if ($('#delEv')) $('#delEv').onclick = async () => { if (!confirm('Eliminare questo appuntamento?')) return; await rawDel('events', ev.id); events = events.filter(x => x.id !== ev.id); closeModal(); render(); };
+}
+
+/* ---------------- Terapie ---------------- */
+function thInfo(t){
+  const ppd = +t.pillsPerDay || 0, stock = +t.stockPills || 0;
+  const used = ppd * Math.max(0, daysBetween(t.stockDate || today(), today()));
+  const left = Math.max(0, stock - used);
+  if (!ppd) return { left, lastDay:null };
+  const totalDays = Math.floor(stock / ppd + 1e-9);
+  const lastDay = addDays(t.stockDate, totalDays - 1);
+  return { left, lastDay, alert: addDays(lastDay, -ALERT_DAYS), daysLeft: Math.max(0, daysBetween(today(), lastDay) + 1) };
+}
+function renderTherapies(){
+  const list = byPatient(therapies);
+  const groups = ui.patient === 'all' ? config.patients : config.patients.filter(p => p.id === ui.patient);
+  const cardHtml = t => {
+    const i = thInfo(t), off = t.active === false;
+    let cls = 'green', status = '';
+    if (off){ cls = 'off'; status = 'Sospesa'; }
+    else if (!i.lastDay) status = 'Al bisogno (nessun conto)';
+    else if (i.daysLeft <= 0){ cls = 'red'; status = 'Finita! Compra nuove confezioni'; }
+    else if (i.daysLeft <= ALERT_DAYS){ cls = 'red'; status = `Sta per finire: ultimi ${i.daysLeft} giorni`; }
+    else if (i.daysLeft <= 10){ cls = 'amber'; status = `Ne hai per ${i.daysLeft} giorni`; }
+    else status = `Ne hai per ${i.daysLeft} giorni`;
+    return `<div class="th-card ${cls}">
+      <div style="display:flex;justify-content:space-between;gap:8px"><h4>💊 ${esc(t.name)}</h4><span class="meta">${esc(t.dosage||'')}</span></div>
+      <div class="meta">${fmtNum(t.pillsPerDay)} al giorno · confezioni da ${fmtNum(t.pillsPerBox)}</div>
+      <div class="th-status">${status}</div>
+      ${i.lastDay && !off ? `<div class="meta">Pastiglie rimaste oggi: circa ${fmtNum(Math.round(i.left*10)/10)} · Bastano fino al <b>${fmtDate(i.lastDay)}</b> · Avviso il ${fmtShort(i.alert)}</div>` : ''}
+      ${t.notes ? `<div class="meta">${esc(t.notes)}</div>` : ''}
+      <div class="th-actions">${off ? '' : `<button class="btn small primary" data-th-buy="${t.id}">+ Ho comprato confezioni</button>${i.lastDay ? `<button class="btn small" data-th-ics="${t.id}">📅 Avviso nel calendario</button>` : ''}`}
+        <button class="btn small" data-th-edit="${t.id}">Modifica</button></div></div>`;
+  };
+  $('#app').innerHTML = `<div class="one"><div class="bar"><h2>Terapie</h2><div class="spacer"></div><button class="btn primary" data-action="new-therapy">+ Nuova terapia</button></div>
+    <p class="meta" style="margin-top:-6px">Inserisci dosaggio, pastiglie per confezione e quante al giorno: l'app calcola quando finisce. Con “📅 Avviso nel calendario” il Calendario dell'iPhone ti avvisa ${ALERT_DAYS} giorni prima. Dopo aver comprato nuove confezioni, premi “Ho comprato” e rimetti l'avviso.</p>
+    ${!list.length ? '<div class="empty">Nessuna terapia inserita.</div>' : groups.map(p => {
+      const ts = list.filter(t => t.patientId === p.id).sort((a,b) => ((a.active===false) - (b.active===false)) || ((thInfo(a).daysLeft ?? 999) - (thInfo(b).daysLeft ?? 999)));
+      return ts.length ? `<div class="sect"><span class="pdot" style="background:${p.color}"></span>${esc(p.name)}</div><div class="thgrid">${ts.map(cardHtml).join('')}</div>` : '';
+    }).join('')}</div>`;
+}
+function openTherapyForm(t){
+  const isNew = !t;
+  t = t ? structuredClone(t) : { id:uid(), patientId:defPatient(), name:'', dosage:'', pillsPerBox:'', pillsPerDay:'', stockDate:today(), stockPills:0, notes:'', active:true };
+  const i = thInfo(t);
+  showModal(`<div class="modal">
+    <div class="mh"><h3>${isNew ? 'Nuova terapia' : 'Modifica terapia'}</h3><button class="btn ghost" data-close>✕</button></div>
+    <form class="mb" id="thForm" onsubmit="return false">
+      <div class="row2"><label class="f">Farmaco<input name="name" value="${esc(t.name)}" placeholder="es. Cardioaspirin"></label>
+        <label class="f">Paziente<select name="patientId">${patientOptions(t.patientId)}</select></label></div>
+      <div class="row3"><label class="f">Dosaggio<input name="dosage" value="${esc(t.dosage)}" placeholder="es. 100 mg"></label>
+        <label class="f">Pastiglie per confezione<input name="pillsPerBox" inputmode="decimal" value="${esc(t.pillsPerBox)}" placeholder="es. 30"></label>
+        <label class="f">Quante al giorno<input name="pillsPerDay" inputmode="decimal" value="${esc(t.pillsPerDay)}" placeholder="es. 1 oppure 0,5"></label></div>
+      ${isNew ? `<label class="f">Quante confezioni hai in casa adesso?<input name="boxes" inputmode="decimal" value="1"></label>`
+              : `<label class="f">Pastiglie che hai adesso (correggi se il conto non torna)<input name="leftNow" inputmode="decimal" value="${fmtNum(Math.round(i.left*10)/10)}"></label>`}
+      <label class="f">Note (facoltativo)<input name="notes" value="${esc(t.notes)}" placeholder="es. dopo colazione"></label>
+      ${isNew ? '' : `<label class="chk"><input type="checkbox" name="off" ${t.active===false?'checked':''}> Terapia sospesa / finita</label>`}
+    </form>
+    <div class="mf">${isNew ? '' : '<button class="btn danger left" id="delTh">Elimina</button>'}<button class="btn" data-close>Annulla</button><button class="btn primary" id="saveTh">Salva</button></div></div>`);
+  $('#saveTh').onclick = async () => {
+    const fd = new FormData($('#thForm')), name = (fd.get('name')||'').trim();
+    if (!name) return toast('Scrivi il nome del farmaco');
+    const ppb = parseNum(fd.get('pillsPerBox')), ppd = parseNum(fd.get('pillsPerDay'));
+    if (ppb <= 0) return toast('Indica quante pastiglie ci sono in una confezione');
+    Object.assign(t, { name, patientId:fd.get('patientId'), dosage:fd.get('dosage').trim(), pillsPerBox:ppb, pillsPerDay:ppd, notes:fd.get('notes').trim(), updatedAt:Date.now() });
+    if (isNew){ t.stockDate = today(); t.stockPills = parseNum(fd.get('boxes')) * ppb; }
+    else {
+      const leftNow = parseNum(fd.get('leftNow'));
+      if (Math.abs(leftNow - i.left) > 0.01){ t.stockDate = today(); t.stockPills = leftNow; }
+      t.active = !fd.get('off');
+    }
+    await putEnc('therapies', t); upsert(therapies, t); closeModal(); render(); toast('Terapia salvata');
+    if (thInfo(t).lastDay && t.active !== false) offerTherapyIcs(t);
+  };
+  if ($('#delTh')) $('#delTh').onclick = async () => { if (!confirm('Eliminare questa terapia?')) return; await rawDel('therapies', t.id); therapies = therapies.filter(x => x.id !== t.id); closeModal(); render(); };
+}
+function openBuyForm(t){
+  const i = thInfo(t);
+  showModal(`<div class="modal"><div class="mh"><h3>Ho comprato ${esc(t.name)}</h3><button class="btn ghost" data-close>✕</button></div>
+    <form class="mb" id="buyForm" onsubmit="return false"><label class="f">Quante confezioni (da ${fmtNum(t.pillsPerBox)} pastiglie)?<input name="boxes" inputmode="decimal" value="1"></label>
+    <p class="meta" style="margin:0">Ne avevi ancora circa ${fmtNum(Math.round(i.left*10)/10)}: le sommo alle nuove.</p></form>
+    <div class="mf"><button class="btn" data-close>Annulla</button><button class="btn primary" id="buyOk">Conferma</button></div></div>`);
+  $('[name=boxes]').select();
+  $('#buyOk').onclick = async () => {
+    const n = parseNum(new FormData($('#buyForm')).get('boxes'));
+    if (n <= 0) return toast('Scrivi quante confezioni');
+    t.stockPills = thInfo(t).left + n * t.pillsPerBox; t.stockDate = today(); t.updatedAt = Date.now();
+    await putEnc('therapies', t); upsert(therapies, t); closeModal(); render();
+    offerTherapyIcs(t);
+  };
+}
+function offerTherapyIcs(t){
+  const i = thInfo(t);
+  showModal(`<div class="modal"><div class="mh"><h3>Fatto</h3><button class="btn ghost" data-close>✕</button></div>
+    <div class="mb"><p style="margin:0"><b>${esc(t.name)}</b> basta fino al <b>${fmtDate(i.lastDay)}</b>.</p>
+    <p style="margin:0">Vuoi l'avviso nel calendario del telefono il <b>${fmtDate(i.alert)}</b> (${ALERT_DAYS} giorni prima)?</p>
+    <p class="meta" style="margin:0">Se avevi già un avviso per questo farmaco, viene sostituito da quello nuovo.</p></div>
+    <div class="mf"><button class="btn" data-close>No, grazie</button><button class="btn primary" id="icsOk">📅 Aggiungi avviso</button></div></div>`);
+  $('#icsOk').onclick = () => { closeModal(); therapyIcs(t); };
+}
+async function therapyIcs(t){
+  const i = thInfo(t), p = patientById(t.patientId);
+  const at = parseD(i.alert < today() ? today() : i.alert); at.setHours(9, 0, 0, 0);
+  const ics = buildIcs({ uidv:'therapy-' + t.id, title:`💊 Comprare ${t.name}${p ? ' – ' + p.name : ''}`, date:isoDate(at), time:'09:00', durationMin:15,
+    description:`${t.name} ${t.dosage||''} finisce dopo il ${fmtDate(i.lastDay)}. Ricorda la ricetta.`, alarms:[{rel:'PT0M'}] });
+  await shareOrDownload(new Blob([ics], {type:'text/calendar'}), `avviso-${slug(t.name)}.ics`);
+}
+
+/* ---------------- Scheda emergenza ---------------- */
+const CARD_FIELDS = [
+  ['fullName','Nome e cognome',false], ['birth','Data di nascita',false], ['blood','Gruppo sanguigno',false],
+  ['allergies','Allergie',true], ['conditions','Malattie / diagnosi principali',true], ['meds','Farmaci che prende',true],
+  ['devices','Dispositivi / interventi (pacemaker, protesi…)',true], ['gp','Medico di base (nome e telefono)',false],
+  ['contacts','Contatti di emergenza',true], ['other','Altre note importanti',true] ];
+function medsFromTherapies(pid){
+  return therapies.filter(t => t.patientId === pid && t.active !== false)
+    .map(t => `${t.name}${t.dosage ? ' ' + t.dosage : ''} – ${fmtNum(t.pillsPerDay)} al giorno${t.notes ? ' (' + t.notes + ')' : ''}`).join('\n');
+}
+function getCard(pid){
+  const p = patientById(pid);
+  return cards.find(c => c.patientId === pid) || { id:'card-' + pid, patientId:pid, fullName:'', meds:medsFromTherapies(pid), _new:true, _name:p?.name };
+}
+function cardHtml(c){
+  const p = patientById(c.patientId);
+  const v = k => (k === 'meds' && c._new) ? medsFromTherapies(c.patientId) : c[k];
+  return `<div class="ecard print-target" data-card="${c.patientId}">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <div><div class="lbl" style="margin:0;color:var(--danger)">Scheda emergenza</div><h2>${esc(c.fullName || p?.name || '')}</h2></div>
+      <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-card-print="${c.patientId}">🖨 Stampa</button><button class="btn small primary" data-card-edit="${c.patientId}">Modifica</button></div></div>
+    ${CARD_FIELDS.filter(([k]) => k !== 'fullName').map(([k, l]) => v(k) ? `<div class="lbl">${esc(l)}</div><div class="val ${k==='allergies'?'big':''}">${esc(v(k))}</div>` : '').join('')}
+    ${c.updatedAt ? `<div class="meta" style="margin-top:14px">Aggiornata il ${new Date(c.updatedAt).toLocaleDateString('it-IT')}</div>` : '<div class="meta no-print" style="margin-top:14px">Scheda ancora da compilare: premi Modifica.</div>'}
+  </div>`;
+}
+function renderEmergency(){
+  const ps = ui.patient === 'all' ? config.patients : config.patients.filter(p => p.id === ui.patient);
+  $('#app').innerHTML = `<div class="one"><div class="bar no-print"><h2>Scheda emergenza</h2></div>
+    <p class="meta no-print" style="margin-top:-6px">Una pagina per ogni genitore da mostrare o stampare per il pronto soccorso. I farmaci si possono riprendere dalle Terapie e poi modificare a mano.</p>
+    <div style="display:grid;gap:16px">${ps.map(p => cardHtml(getCard(p.id))).join('')}</div></div>`;
+}
+function openCardForm(pid){
+  const c = structuredClone(getCard(pid)); if (c._new) c.meds = medsFromTherapies(pid);
+  showModal(`<div class="modal"><div class="mh"><h3>Scheda emergenza – ${esc(patientById(pid)?.name||'')}</h3><button class="btn ghost" data-close>✕</button></div>
+    <form class="mb" id="cardForm" onsubmit="return false">
+      ${CARD_FIELDS.map(([k, l, multi]) => multi
+        ? `<label class="f">${esc(l)}${k==='meds' ? ' <a href="#" id="refillMeds" style="font-weight:500">↻ riprendi dalle Terapie</a>' : ''}<textarea name="${k}" rows="${k==='meds'?5:3}">${esc(c[k]||'')}</textarea></label>`
+        : `<label class="f">${esc(l)}<input name="${k}" value="${esc(c[k]||'')}"></label>`).join('')}
+    </form>
+    <div class="mf"><button class="btn" data-close>Annulla</button><button class="btn primary" id="saveCard">Salva</button></div></div>`);
+  $('#refillMeds').onclick = e => { e.preventDefault(); const ta = $('[name=meds]'); if (ta.value.trim() && !confirm('Sostituire il testo dei farmaci con quello delle Terapie?')) return; ta.value = medsFromTherapies(pid); };
+  $('#saveCard').onclick = async () => {
+    const fd = new FormData($('#cardForm'));
+    const nc = { id:'card-' + pid, patientId:pid, updatedAt:Date.now() };
+    CARD_FIELDS.forEach(([k]) => nc[k] = (fd.get(k)||'').trim());
+    await putEnc('cards', nc); upsert(cards, nc); closeModal(); render(); toast('Scheda salvata');
+  };
+}
+function printCard(pid){
+  ui.view = 'emergency'; const keep = ui.patient; ui.patient = pid; render();
+  document.body.classList.add('print-card');
+  setTimeout(() => { window.print(); document.body.classList.remove('print-card'); ui.patient = keep; render(); }, 50);
+}
+
+/* ---------------- PDF per il medico ---------------- */
+function openPdfForm(){
+  const pid0 = defPatient(), spec0 = (ui.folder !== 'all' && ui.folder !== 'none') ? ui.folder : '';
+  showModal(`<div class="modal"><div class="mh"><h3>📄 PDF per il medico</h3><button class="btn ghost" data-close>✕</button></div>
+    <div class="mb">
+      <div class="row2"><label class="f">Paziente<select id="pdfP">${patientOptions(pid0)}</select></label>
+        <label class="f">Specialità<select id="pdfS"><option value="">Tutte</option>${config.specialties.map(s => `<option value="${s.id}" ${spec0===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">Documenti da includere</b><span><a href="#" id="pdfAll">tutti</a> · <a href="#" id="pdfNone">nessuno</a></span></div>
+      <div class="pdflist" id="pdfList"></div>
+      <label class="chk"><input type="checkbox" id="pdfCard" checked> Prima pagina: scheda emergenza</label>
+      <label class="chk"><input type="checkbox" id="pdfIndex" checked> Pagina con l'elenco dei documenti</label>
+      <div class="err" id="pdfMsg" style="color:var(--muted)"></div>
+    </div>
+    <div class="mf"><button class="btn" data-close>Annulla</button><button class="btn primary" id="pdfGo">Crea PDF</button></div></div>`);
+  const fill = () => {
+    const pid = $('#pdfP').value, sid = $('#pdfS').value, limit = addDays(today(), -365);
+    const list = docs.filter(d => d.patientId === pid && (!sid || d.specialties.includes(sid))).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+    $('#pdfList').innerHTML = list.length ? list.map(d => `<label><input type="checkbox" value="${d.id}" ${d.date && d.date >= limit ? 'checked' : ''}>
+      <span><b>${d.date ? fmtDate(d.date) : 'Senza data'}</b> – ${esc(d.title)} <span class="meta">${(d.files||[]).length} file</span></span></label>`).join('')
+      : '<p class="meta" style="padding:10px">Nessun documento per questa scelta.</p>';
+  };
+  fill(); $('#pdfP').onchange = fill; $('#pdfS').onchange = fill;
+  $('#pdfAll').onclick = e => { e.preventDefault(); $$('#pdfList input').forEach(i => i.checked = true); };
+  $('#pdfNone').onclick = e => { e.preventDefault(); $$('#pdfList input').forEach(i => i.checked = false); };
+  $('#pdfGo').onclick = async () => {
+    const ids = $$('#pdfList input:checked').map(i => i.value);
+    if (!ids.length && !$('#pdfCard').checked) return toast('Scegli almeno un documento');
+    const btn = $('#pdfGo'); btn.disabled = true; $('#pdfMsg').textContent = 'Preparo il PDF…';
+    try {
+      const pid = $('#pdfP').value, sid = $('#pdfS').value;
+      const {blob, skipped} = await buildPdf(pid, ids, $('#pdfCard').checked, $('#pdfIndex').checked, sid ? specById(sid).name : 'Tutte le specialità', m => $('#pdfMsg').textContent = m);
+      const name = `Per-il-medico_${slug(patientById(pid).name)}_${sid ? slug(specById(sid).name) : 'tutto'}_${today()}.pdf`;
+      closeModal(); await shareOrDownload(blob, name);
+      if (skipped.length) toast(`Fatto. Non ho potuto includere: ${skipped.join(', ')}`, 6000); else toast('PDF pronto');
+    } catch (e){ btn.disabled = false; $('#pdfMsg').textContent = 'Errore: ' + (e.message || e); }
+  };
+}
+function loadPdfLib(){
+  if (window.PDFLib) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'pdf-lib.min.js'; s.onload = res; s.onerror = () => rej(new Error('impossibile caricare il modulo PDF')); document.head.appendChild(s); });
+}
+const pdfSan = s => String(s||'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/\r/g,'')
+  .replace(/[^\n\x20-\x7E\xA0-\xFF\u20AC]/g,'');
+async function imageToJpeg(blob){
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  c.getContext('2d').drawImage(bmp, 0, 0);
+  return new Promise(r => c.toBlob(b => r(b), 'image/jpeg', 0.9));
+}
+async function buildPdf(pid, docIds, withCard, withIndex, specLabel, progress){
+  await loadPdfLib();
+  const {PDFDocument, StandardFonts, rgb} = window.PDFLib;
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const W = 595.28, H = 841.89, M = 50, p = patientById(pid), skipped = [];
+  const wrap = (text, f, size, maxW) => { const out = []; for (const para of pdfSan(text).split('\n')){ let cur = ''; for (const w of para.split(/\s+/)){ const t = cur ? cur + ' ' + w : w; if (cur && f.widthOfTextAtSize(t, size) > maxW){ out.push(cur); cur = w; } else cur = t; } out.push(cur); } return out; };
+  const writer = () => { let page = pdf.addPage([W, H]), y = H - M;
+    return { line(text, {size=11, f=font, color=rgb(.12,.12,.12), gap=4, indent=0}={}){ for (const ln of wrap(text, f, size, W - 2*M - indent)){ if (y < M + size){ page = pdf.addPage([W, H]); y = H - M; } page.drawText(ln, {x:M + indent, y:y - size, size, font:f, color}); y -= size + gap; } },
+             space(n=8){ y -= n; } }; };
+  const docsSel = docIds.map(id => docs.find(d => d.id === id)).filter(Boolean).sort((a,b) => (b.date||'').localeCompare(a.date||''));
+  if (withCard){
+    const c = getCard(pid), w = writer(), red = rgb(.7,.15,.15);
+    w.line('SCHEDA EMERGENZA', {size:12, f:bold, color:red});
+    w.line(c.fullName || p.name, {size:22, f:bold}); w.space(6);
+    for (const [k, l] of CARD_FIELDS.slice(1)){
+      const v = (k === 'meds' && c._new) ? medsFromTherapies(pid) : c[k];
+      if (!v) continue;
+      w.space(6); w.line(l.toUpperCase(), {size:9, f:bold, color:rgb(.4,.4,.4)}); w.line(v, {size: k === 'allergies' ? 13 : 12, f: k === 'allergies' ? bold : font, color: k === 'allergies' ? red : undefined});
+    }
+    w.space(14); w.line(c.updatedAt ? `Scheda aggiornata il ${new Date(c.updatedAt).toLocaleDateString('it-IT')}` : '', {size:9, color:rgb(.5,.5,.5)});
+  }
+  if (withIndex && docsSel.length){
+    const w = writer();
+    w.line(`Documenti di ${p.name}`, {size:18, f:bold}); w.line(`${specLabel} · preparato il ${fmtDate(today())}`, {size:11, color:rgb(.4,.4,.4)}); w.space(10);
+    docsSel.forEach((d, n) => {
+      w.line(`${n+1}. ${d.date ? fmtDate(d.date) : 'Senza data'} - ${d.title}`, {size:12, f:bold});
+      const sub = [d.type, d.specialties.map(id => specById(id)?.name).filter(Boolean).join(', '), [d.doctor, d.place].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+      if (sub) w.line(sub, {size:10, color:rgb(.35,.35,.35), indent:14});
+      if (d.notes) w.line(d.notes, {size:10, indent:14});
+      w.space(6);
+    });
+  }
+  let n = 0;
+  for (const d of docsSel){
+    n++; progress && progress(`Aggiungo ${n} di ${docsSel.length}: ${d.title}`);
+    const head = pdfSan(`${d.date ? fmtDate(d.date) : ''} - ${d.title}`);
+    if (!(d.files||[]).length){ const w = writer(); w.line(head, {size:14, f:bold}); w.line('(nessun file allegato)', {size:11}); if (d.notes) w.line(d.notes); continue; }
+    for (const f of d.files){
+      try {
+        const blob = await getFileBlob(f.id, f.type); if (!blob) throw new Error('mancante');
+        const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+        if (isPdf){
+          const src = await PDFDocument.load(await blob.arrayBuffer(), {ignoreEncryption:true});
+          const pages = await pdf.copyPages(src, src.getPageIndices()); pages.forEach(pg => pdf.addPage(pg));
+        } else if ((f.type||'').startsWith('image/') || /\.(jpe?g|png|heic|webp|gif)$/i.test(f.name)){
+          let img;
+          if (f.type === 'image/jpeg') img = await pdf.embedJpg(await blob.arrayBuffer());
+          else if (f.type === 'image/png') img = await pdf.embedPng(await blob.arrayBuffer());
+          else img = await pdf.embedJpg(await (await imageToJpeg(blob)).arrayBuffer());
+          const page = pdf.addPage([W, H]), mg = 28, top = 26;
+          const s = Math.min((W - 2*mg) / img.width, (H - 2*mg - top) / img.height);
+          const iw = img.width * s, ih = img.height * s;
+          page.drawImage(img, {x:(W - iw)/2, y:(H - top - ih)/2, width:iw, height:ih});
+          page.drawText(head.slice(0, 110), {x:mg, y:H - 22, size:9, font, color:rgb(.4,.4,.4)});
+        } else throw new Error('formato non supportato');
+      } catch (e){ skipped.push(f.name); }
+    }
+  }
+  if (!pdf.getPageCount()) throw new Error('niente da mettere nel PDF');
+  return { blob: new Blob([await pdf.save()], {type:'application/pdf'}), skipped };
+}
+
+/* ---------------- Impostazioni ---------------- */
+async function renderSettings(){
+  const nFiles = docs.reduce((a,d) => a + (d.files?.length||0), 0), last = localStorage.getItem('lastBackup');
+  $('#app').innerHTML = `<div class="set">
+    <div class="note"><b>Dove sono i tuoi dati?</b> Solo su questo dispositivo, cifrati con il tuo PIN. Nessun server e nessun account: non li vede nessun altro. Se cancelli i dati del browser o perdi il dispositivo li perdi, quindi <b>fai il backup ogni tanto</b>.</div>
+    <div class="box"><h3>Backup e copia sull'altro dispositivo</h3>
+      <p class="s">${docs.length} documenti, ${nFiles} file, ${events.length} appuntamenti, ${therapies.length} terapie. ${last ? 'Ultimo backup: ' + fmtDate(last) + '.' : '<b>Nessun backup fatto finora.</b>'} <span id="usage"></span></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-action="export">⬇︎ Scarica backup</button><button class="btn" data-action="import">⬆︎ Importa backup…</button></div>
+      <p class="s" style="margin-top:10px">Il backup è un unico file cifrato con il tuo PIN, con dentro anche le scansioni. <b>Per copiare dal computer all'iPhone</b>: scarica il backup sul computer, mandalo all'iPhone con AirDrop o iCloud Drive, poi qui sull'iPhone premi “Importa backup”. L'importazione <b>unisce</b>: aggiunge quello che manca e tiene la versione più recente, senza cancellare niente. Funziona anche con i backup della prima versione dell'app.</p></div>
+    <div class="box"><h3>PIN</h3><p class="s">Usa lo stesso PIN su tutti i dispositivi.</p><button class="btn" data-action="change-pin">Cambia PIN</button></div>
+    <div class="box"><h3>Pazienti</h3><p class="s">Nome e colore.</p><div id="patList"></div><button class="btn small" data-action="add-patient">+ Aggiungi paziente</button></div>
+    <div class="box"><h3>Specialità (cartelle)</h3><p class="s">Eliminarne una non elimina i documenti: li toglie solo da quella cartella.</p><div id="specList"></div><button class="btn small" data-action="add-spec">+ Aggiungi specialità</button></div>
+    <div class="box"><h3>Tipi di documento</h3><p class="s">Uno per riga.</p><label class="f"><textarea id="typesTa" rows="6">${esc(config.types.join('\n'))}</textarea></label><button class="btn small" data-action="save-types" style="margin-top:8px">Salva tipi</button></div>
+    <p class="meta" style="text-align:center">Archivio Salute ${APP_VERSION}</p>
+  </div>`;
+  const row = (kind, x) => `<div class="erow"><input type="color" value="${x.color}" data-${kind}-color="${x.id}"><input type="text" value="${esc(x.name)}" data-${kind}-name="${x.id}"><button class="btn small danger" data-${kind}-del="${x.id}">Elimina</button></div>`;
+  $('#patList').innerHTML = config.patients.map(p => row('pat', p)).join('');
+  $('#specList').innerHTML = config.specialties.map(s => row('spec', s)).join('');
+  const bindRows = (kind, arr) => {
+    $$(`[data-${kind}-name]`).forEach(i => i.onchange = async () => { const name = i.value.trim(); if (!name) return render(); arr().find(x => x.id === i.dataset[kind+'Name']).name = name; await saveConfig(); toast('Salvato'); });
+    $$(`[data-${kind}-color]`).forEach(i => i.onchange = async () => { arr().find(x => x.id === i.dataset[kind+'Color']).color = i.value; await saveConfig(); });
+  };
+  bindRows('pat', () => config.patients); bindRows('spec', () => config.specialties);
+  $$('[data-pat-del]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.patDel;
+    if ([docs, events, therapies].some(a => a.some(x => x.patientId === id))) return toast('Ha ancora documenti, appuntamenti o terapie: non si può eliminare');
+    if (config.patients.length === 1) return toast('Serve almeno un paziente');
+    config.patients = config.patients.filter(p => p.id !== id); if (ui.patient === id) ui.patient = 'all'; await saveConfig(); render();
+  });
+  $$('[data-spec-del]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.specDel, s = specById(id), n = docs.filter(d => d.specialties.includes(id)).length;
+    if (!confirm(`Eliminare la cartella “${s.name}”?` + (n ? ` ${n} documenti verranno solo tolti da questa cartella.` : ''))) return;
+    config.specialties = config.specialties.filter(x => x.id !== id);
+    for (const d of docs.filter(d => d.specialties.includes(id))){ d.specialties = d.specialties.filter(x => x !== id); d.updatedAt = Date.now(); await putEnc('docs', d); }
+    for (const e of events.filter(e => (e.specialties||[]).includes(id))){ e.specialties = e.specialties.filter(x => x !== id); e.updatedAt = Date.now(); await putEnc('events', e); }
+    if (ui.folder === id) ui.folder = 'all'; await saveConfig(); render();
+  });
+  if (navigator.storage?.estimate){ const est = await navigator.storage.estimate(); const u = $('#usage'); if (u) u.textContent = `Spazio usato: ${fmtSize(est.usage||0)}.`; }
+}
+function openChangePin(){
+  showModal(`<div class="modal"><div class="mh"><h3>Cambia PIN</h3><button class="btn ghost" data-close>✕</button></div>
+    <form class="mb" id="pinForm" onsubmit="return false">
+      <label class="f">PIN attuale<input type="password" inputmode="numeric" name="old"></label>
+      <label class="f">Nuovo PIN<input type="password" inputmode="numeric" name="a"></label>
+      <label class="f">Ripeti il nuovo PIN<input type="password" inputmode="numeric" name="b"></label>
+      <p class="meta" style="margin:0">Ricordati di cambiarlo anche sull'altro dispositivo e di scriverlo sul foglio. I backup vecchi si aprono ancora con il PIN vecchio.</p>
+      <div class="err" id="err"></div></form>
+    <div class="mf"><button class="btn" data-close>Annulla</button><button class="btn primary" id="pinOk">Cambia</button></div></div>`);
+  $('#pinOk').onclick = async () => {
+    const fd = new FormData($('#pinForm')), err = $('#err');
+    if (fd.get('old') !== PIN) return err.textContent = 'Il PIN attuale non è giusto.';
+    if (fd.get('a').length < 4) return err.textContent = 'Il nuovo PIN deve avere almeno 4 caratteri.';
+    if (fd.get('a') !== fd.get('b')) return err.textContent = 'I due PIN nuovi non coincidono.';
+    $('#pinOk').disabled = true; err.textContent = 'Cifro di nuovo tutti i dati, attendi…';
+    const salt = crypto.getRandomValues(new Uint8Array(16)), nk = await deriveKey(fd.get('a'), salt);
+    for (const s of DATA_STORES) for (const r of await rawAll(s)) await rawPut(s, await seal(await unseal(r), nk));
+    for (const r of await rawAll('files')){ const {iv, ct} = await encBytes(nk, await decBytes(KEY, r.iv, r.ct)); await rawPut('files', {id:r.id, docId:r.docId, iv, ct}); }
+    await rawPut('lock', {id:'lock', salt, check: await encBytes(nk, TE.encode(CHECK_TEXT))});
+    KEY = nk; PIN = fd.get('a'); closeModal(); toast('PIN cambiato');
+  };
+}
+
+/* ---------------- Backup cifrato e importazione che unisce ---------------- */
+function bufToB64(buf){ const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function b64ToBuf(b64){ const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+const recToJson = r => ({id:r.id, iv:bufToB64(r.iv), ct:bufToB64(r.ct)});
+const jsonToRec = j => ({id:j.id, iv:new Uint8Array(b64ToBuf(j.iv)), ct:b64ToBuf(j.ct)});
+async function exportBackup(){
+  toast('Preparo il backup…');
+  const lock = await rawGet('lock', 'lock');
+  const parts = ['{"app":"archivio-salute","version":2,"exportedAt":', JSON.stringify(new Date().toISOString()),
+    ',"salt":', JSON.stringify(bufToB64(lock.salt)), ',"check":', JSON.stringify(recToJson({id:'check', ...lock.check})), ',"records":{'];
+  let first = true;
+  for (const s of DATA_STORES){ parts.push((first ? '' : ',') + JSON.stringify(s) + ':' + JSON.stringify((await rawAll(s)).map(recToJson))); first = false; }
+  parts.push('},"files":[');
+  const fileRecs = await rawAll('files');
+  fileRecs.forEach((r, i) => parts.push((i ? ',' : '') + JSON.stringify({docId:r.docId, ...recToJson(r)})));
+  parts.push(']}');
+  await shareOrDownload(new Blob(parts, {type:'application/json'}), `archivio-salute-backup-${today()}.json`);
+  localStorage.setItem('lastBackup', today());
+  if (ui.view === 'settings') render();
+}
+function askPin(msg){
+  return new Promise(res => {
+    showModal(`<div class="modal"><div class="mh"><h3>PIN del backup</h3></div><form class="mb" id="askForm" onsubmit="return false"><p style="margin:0">${msg}</p>
+      <label class="f">PIN<input type="password" inputmode="numeric" name="pin"></label></form>
+      <div class="mf"><button class="btn" id="askNo">Annulla</button><button class="btn primary" id="askOk">OK</button></div></div>`);
+    $('[name=pin]').focus();
+    $('#askNo').onclick = () => { closeModal(); res(null); };
+    $('#askOk').onclick = () => { const v = $('[name=pin]').value; closeModal(); res(v); };
+  });
+}
+async function importBackup(file){
+  let data;
+  toast('Leggo il backup…');
+  try { data = JSON.parse(await file.text()); } catch { return toast('Il file non è un backup valido'); }
+  if (data.app !== 'archivio-salute') return toast('Il file non è un backup di Archivio Salute');
+  let inc;
+  if (data.version === 1 || !data.version){
+    const fmap = new Map((data.files||[]).map(f => [f.id, f]));
+    inc = { config:data.config, docs:data.docs||[], events:data.events||[], therapies:[], cards:[],
+      fileBytes: async id => { const f = fmap.get(id); return f ? b64ToBuf(f.data) : null; } };
+  } else {
+    const salt = new Uint8Array(b64ToBuf(data.salt)), check = jsonToRec(data.check);
+    let key = await deriveKey(PIN, salt);
+    while (!(await checkKey(key, check))){
+      const pin = await askPin('Questo backup è stato fatto con un PIN diverso da quello attuale. Inserisci il PIN che usavi quando l\'hai creato.');
+      if (pin === null) return;
+      key = await deriveKey(pin, salt);
+      if (!(await checkKey(key, check))) toast('PIN sbagliato');
+    }
+    const dec = async s => Promise.all((data.records[s]||[]).map(j => unseal(jsonToRec(j), key)));
+    const fmap = new Map((data.files||[]).map(f => [f.id, f]));
+    inc = { config:(await dec('config'))[0], docs:await dec('docs'), events:await dec('events'), therapies:await dec('therapies'), cards:await dec('cards'),
+      fileBytes: async id => { const f = fmap.get(id); if (!f) return null; const r = jsonToRec(f); return decBytes(key, r.iv, r.ct); } };
+  }
+  const n = await mergeIncoming(inc);
+  ui.patient = 'all'; ui.folder = 'all'; render();
+  toast(`Importazione fatta: ${n.added} aggiunti, ${n.updated} aggiornati, ${n.same} già presenti`, 5000);
+}
+async function mergeIncoming(inc){
+  const cnt = {added:0, updated:0, same:0};
+  const pMap = {}, sMap = {};
+  const mapList = (incoming, local, map) => {
+    for (const x of incoming || []){
+      let m = local.find(y => y.id === x.id) || local.find(y => y.name.trim().toLowerCase() === x.name.trim().toLowerCase());
+      if (!m){ m = {...x}; local.push(m); }
+      map[x.id] = m.id;
+    }
+  };
+  if (inc.config){
+    mapList(inc.config.patients, config.patients, pMap);
+    mapList(inc.config.specialties, config.specialties, sMap);
+    for (const t of inc.config.types || []) if (!config.types.includes(t)) config.types.push(t);
+    await saveConfig();
+  }
+  const fixP = id => pMap[id] || id, fixS = ids => [...new Set((ids||[]).map(id => sMap[id] || id))];
+  const ts = x => x.updatedAt || x.createdAt || 0;
+  const mergeArr = async (storeName, incoming, local, prep, after) => {
+    for (const raw of incoming){
+      const x = prep(raw), cur = local.find(y => y.id === x.id);
+      if (cur && ts(cur) >= ts(x)){ cnt.same++; continue; }
+      if (after) await after(x);
+      await putEnc(storeName, x); upsert(local, x); cur ? cnt.updated++ : cnt.added++;
+    }
+  };
+  await mergeArr('docs', inc.docs, docs, d => ({...d, patientId:fixP(d.patientId), specialties:fixS(d.specialties), files:d.files||[]}), async d => {
+    for (const f of d.files){
+      if (await rawHas('files', f.id)) continue;
+      const bytes = await inc.fileBytes(f.id);
+      if (bytes) await putFile(f.id, d.id, new Blob([bytes], {type:f.type}));
+    }
+  });
+  await mergeArr('events', inc.events, events, e => ({...e, patientId:fixP(e.patientId), specialties:fixS(e.specialties)}));
+  await mergeArr('therapies', inc.therapies, therapies, t => ({...t, patientId:fixP(t.patientId)}));
+  await mergeArr('cards', inc.cards, cards, c => ({...c, patientId:fixP(c.patientId), id:'card-' + fixP(c.patientId)}));
+  return cnt;
+}
+
+/* ---------------- Modale ed eventi ---------------- */
+function showModal(html){ $('#modal').innerHTML = `<div class="ov">${html}</div>`; }
+function closeModal(){ $('#modal').innerHTML = ''; draftFiles = []; while (urls.length > 60) URL.revokeObjectURL(urls.shift()); }
+
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if ((t.classList?.contains('ov') && t.parentElement?.id === 'modal') || t.closest('[data-close]')) return closeModal();
+  if (!KEY) return;
+  let el;
+  if ((el = t.closest('[data-view]'))){ e.preventDefault(); ui.view = el.dataset.view; closeModal(); window.scrollTo(0,0); return render(); }
+  if ((el = t.closest('[data-patient]'))){ ui.patient = el.dataset.patient; return render(); }
+  if ((el = t.closest('[data-folder]'))){ ui.folder = el.dataset.folder; return render(); }
+  if ((el = t.closest('[data-view-file]'))) return openFile(el.dataset.viewFile);
+  if ((el = t.closest('[data-open-event]'))){ e.preventDefault(); e.stopPropagation(); return openEventForm(events.find(x => x.id === el.dataset.openEvent)); }
+  if ((el = t.closest('[data-open-doc]'))) return openDocView(el.dataset.openDoc);
+  if ((el = t.closest('[data-edit-doc]'))) return openDocForm(docs.find(x => x.id === el.dataset.editDoc));
+  if ((el = t.closest('[data-edit-link]'))) return openDocView(el.dataset.editLink);
+  if ((el = t.closest('[data-th-edit]'))) return openTherapyForm(therapies.find(x => x.id === el.dataset.thEdit));
+  if ((el = t.closest('[data-th-buy]'))) return openBuyForm(therapies.find(x => x.id === el.dataset.thBuy));
+  if ((el = t.closest('[data-th-ics]'))) return therapyIcs(therapies.find(x => x.id === el.dataset.thIcs));
+  if ((el = t.closest('[data-card-edit]'))) return openCardForm(el.dataset.cardEdit);
+  if ((el = t.closest('[data-card-print]'))) return printCard(el.dataset.cardPrint);
+  if ((el = t.closest('[data-cal]'))){ const n = +el.dataset.cal, m = ui.calMonth; ui.calMonth = n === 0 ? new Date() : new Date(m.getFullYear(), m.getMonth() + n, 1); return render(); }
+  if ((el = t.closest('[data-day]'))) return openEventForm(null, el.dataset.day);
+  if ((el = t.closest('[data-action]'))){
+    const a = el.dataset.action;
+    if (a === 'new-doc') return openDocForm();
+    if (a === 'new-event') return openEventForm();
+    if (a === 'new-therapy') return openTherapyForm();
+    if (a === 'pdf') return openPdfForm();
+    if (a === 'lock') return lockNow();
+    if (a === 'bulk'){ if (ui.patient === 'all' && config.patients.length > 1) return toast('Prima scegli in alto il paziente (es. Mamma o Papà)'); return $('#bulkInput').click(); }
+    if (a === 'export') return exportBackup();
+    if (a === 'import') return $('#importInput').click();
+    if (a === 'change-pin') return openChangePin();
+    if (a === 'add-patient'){ config.patients.push({id:uid(), name:'Nuovo paziente', color:PALETTE[config.patients.length % PALETTE.length]}); await saveConfig(); return render(); }
+    if (a === 'add-spec'){ config.specialties.push({id:uid(), name:'Nuova specialità', color:PALETTE[config.specialties.length % PALETTE.length]}); await saveConfig(); render(); $$('[data-spec-name]').at(-1)?.select(); return; }
+    if (a === 'save-types'){ const list = $('#typesTa').value.split('\n').map(s => s.trim()).filter(Boolean); if (!list.length) return toast('Serve almeno un tipo'); config.types = list; await saveConfig(); return toast('Tipi salvati'); }
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const v = $$('body > .ov'); if (v.length) v.at(-1).remove(); else closeModal(); } });
+$('#bulkInput').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) bulkUpload(f); };
+$('#importInput').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); };
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+start();
+</script>
+</body>
+</html>
